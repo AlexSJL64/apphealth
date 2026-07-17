@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Routines Corps">
+<meta name="theme-color" content="#0a0a0f">
+<title>Mobilité & Renforcement</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0a0a0f;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;color:#f0ece8;overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer}
+::-webkit-scrollbar{display:none}
+
+/* ── LAYOUT ── */
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));background:#0f0e14;border-bottom:1px solid #1e1c28;flex-shrink:0}
+.nav-title{font-size:15px;font-weight:600;color:#f0ece8}
+.nav-btn{background:none;border:1px solid #2a2535;border-radius:8px;padding:6px 12px;color:#7a6e99;font-size:13px}
+.nav-sound{background:none;border:1px solid #2a2535;border-radius:8px;padding:6px 10px;font-size:15px}
+.prog-bar{height:3px;background:#1e1c28;flex-shrink:0}
+.prog-fill{height:100%;transition:width .5s ease}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.inner{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+
+/* ── HUB ── */
+.hub-header{text-align:center;padding:20px 0 24px}
+.hub-eyebrow{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#4a4055;margin-bottom:8px}
+.hub-title{font-size:28px;font-weight:300;color:#f0ece8;line-height:1.15;margin-bottom:4px}
+.hub-title em{font-style:italic;color:#e8b49a}
+.hub-sub{font-size:12px;color:#4a4055}
+.section-label{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#4a4055;margin-bottom:10px;padding-left:2px}
+.cards{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+.r-card{border-radius:16px;padding:16px 18px;border:1px solid;display:flex;align-items:center;gap:14px;width:100%;text-align:left;transition:all .22s;background:none}
+.r-card:active{transform:scale(.98)}
+.r-icon{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.r-info{flex:1}
+.r-name{font-size:15px;font-weight:600;color:#f0ece8;margin-bottom:2px}
+.r-sub{font-size:11px;color:#4a4055;margin-bottom:7px}
+.r-pills{display:flex;gap:5px;flex-wrap:wrap}
+.r-pill{font-size:9px;padding:2px 8px;border-radius:10px;border:1px solid;letter-spacing:.3px}
+.r-arrow{font-size:20px;opacity:.4;flex-shrink:0}
+
+/* ── SURF TOGGLE ── */
+.surf-toggle{display:flex;background:#0f0e14;border:1px solid #1e1c28;border-radius:12px;padding:4px;margin-bottom:12px;gap:4px}
+.toggle-btn{flex:1;background:transparent;border:1px solid transparent;border-radius:9px;padding:10px 8px;transition:all .25s;text-align:center}
+.toggle-label{font-size:12px;font-weight:600;margin-bottom:2px}
+.toggle-sub{font-size:10px}
+
+/* ── INFO BOXES ── */
+.info-box{border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.info-ey{font-size:9px;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px}
+.info-row{display:flex;gap:10px;align-items:baseline;margin-bottom:5px}
+.info-date{font-size:10px;flex-shrink:0;min-width:140px}
+.info-txt{font-size:11px}
+
+/* ── EXERCISE SCREEN ── */
+.warn-box{border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:12px;line-height:1.55}
+.muscle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px}
+.m-chip{padding:5px 3px;border-radius:6px;border:1px solid;text-align:center;font-size:10px;transition:all .3s}
+.ex-card{border-radius:16px;overflow:hidden;margin-bottom:14px;border:1px solid}
+.ex-stripe{height:2px}
+.ex-head{padding:15px 18px 12px;border-bottom:1px solid}
+.ex-ey{font-size:9px;letter-spacing:3px;text-transform:uppercase;margin-bottom:5px}
+.ex-name{font-size:18px;font-weight:600;color:#f0ece8;margin-bottom:3px;line-height:1.2}
+.ex-detail{font-size:11px}
+.ex-body{padding:14px 18px}
+.ex-desc{font-size:13px;line-height:1.75;color:#9d94bb;margin-bottom:16px}
+.pips{display:flex;gap:6px;margin-bottom:5px}
+.pip{flex:1;max-width:50px;height:3px;border-radius:2px;transition:background .3s}
+.pip-hint{font-size:11px;margin-bottom:12px}
+.timer-row{display:flex;align-items:center;gap:14px}
+.timer-circle{position:relative;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.timer-num{position:absolute;font-weight:700;font-size:22px;color:#f0ece8;letter-spacing:-1px}
+.timer-btns{flex:1;display:flex;flex-direction:column;gap:8px}
+.btn-main{padding:12px 0;border:none;border-radius:10px;color:white;font-weight:600;font-size:13px;width:100%;transition:opacity .2s}
+.btn-main:active{opacity:.8}
+.btn-skip{padding:8px 0;background:transparent;border-radius:10px;font-size:12px;width:100%}
+.tip-panel{padding:12px 18px;border-top:1px solid}
+.tip-ey{font-size:9px;letter-spacing:3px;text-transform:uppercase;margin-bottom:4px}
+.tip-txt{font-size:12px;line-height:1.65}
+.step-list{display:flex;flex-direction:column;gap:3px;margin-bottom:20px}
+.step-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;border-left:2px solid transparent;transition:all .2s}
+.step-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:white;flex-shrink:0;transition:all .3s}
+.step-info{flex:1}
+.step-name{font-size:12px;color:#f0ece8}
+.step-sub{font-size:10px;margin-top:1px}
+.step-dur{font-size:11px;flex-shrink:0}
+.done-card{text-align:center;border-radius:16px;padding:24px 20px;margin-top:8px;border:1px solid}
+.done-icon{font-size:44px;margin-bottom:12px}
+.done-title{font-size:22px;font-weight:600;color:#f0ece8;margin-bottom:8px}
+.done-text{font-size:13px;line-height:1.7;margin-bottom:20px}
+.btn-restart{padding:12px 28px;border:none;border-radius:10px;color:white;font-weight:600;font-size:14px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="nav" id="navBar">
+    <button class="nav-btn" id="navBack" style="display:none" onclick="goBack()">← Retour</button>
+    <div class="nav-title" id="navTitle">Mobilité & Renforcement</div>
+    <button class="nav-sound" id="soundBtn" onclick="toggleSound()" style="display:none">🔔</button>
+  </div>
+  <div class="prog-bar" id="progBarWrap" style="display:none">
+    <div class="prog-fill" id="progFill"></div>
+  </div>
+  <div class="scroll" id="scrollArea">
+    <div class="inner" id="screen"></div>
+  </div>
+</div>
+
+<script>
+// ══════ SERVICE WORKER ══════
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// ══════ AUDIO ══════
+let _actx=null, _snd=true;
+function _ctx(){
+  if(!_actx){try{_actx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(_actx?.state==='suspended')_actx.resume().catch(()=>{});
+  return _actx;
+}
+function _t(freq,dur,vol,d=0){
+  if(!_snd)return; const ctx=_ctx(); if(!ctx)return;
+  try{
+    const now=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);o.type='sine';o.frequency.value=freq;
+    g.gain.setValueAtTime(0,now+d);g.gain.linearRampToValueAtTime(vol,now+d+.015);
+    g.gain.exponentialRampToValueAtTime(.0001,now+d+dur);o.start(now+d);o.stop(now+d+dur+.05);
+  }catch(e){}
+}
+const sndTick=()=>_t(880,.09,.15);
+const sndSide=()=>{_t(659,.7,.18);_t(880,.45,.07,.02);};
+const sndDone=()=>{_t(523,.7,.2);_t(659,.55,.14,.18);_t(784,.5,.1,.36);_t(1047,.45,.07,.54);};
+const sndEnd=()=>[523,659,784,1047].forEach((f,i)=>_t(f,.55,.18,i*.13));
+function toggleSound(){_ctx();_snd=!_snd;document.getElementById('soundBtn').textContent=_snd?'🔔':'🔕';}
+
+// ══════ NAV ══════
+let _stack=[], _tmr=null, _surfMode='pain';
+function stopTimer(){if(_tmr){clearInterval(_tmr);_tmr=null;}}
+function goBack(){stopTimer();_stack.pop();render();}
+function push(fn){_stack.push(fn);render();}
+function render(){
+  stopTimer();
+  const s=document.getElementById('screen');
+  s.innerHTML='';s.scrollTop=0;
+  document.getElementById('scrollArea').scrollTop=0;
+  if(!_stack.length){renderHub();return;}
+  document.getElementById('navBack').style.display='';
+  document.getElementById('soundBtn').style.display='';
+  _stack[_stack.length-1]();
+}
+function fmtT(t){return t>=60?Math.floor(t/60)+':'+(t%60).toString().padStart(2,'0'):String(t);}
+
+// ══════ SVG ARC ══════
+function makeArc(id,r,color,bg){
+  const C=2*Math.PI*r,s=r*2+12,cx=r+6;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" style="transform:rotate(-90deg);flex-shrink:0">
+    <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${bg}" stroke-width="4"/>
+    <circle id="${id}" cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${color}" stroke-width="4"
+      stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"
+      style="transition:stroke-dashoffset 1s linear;filter:drop-shadow(0 0 6px ${color}90)"/>
+  </svg>`;
+}
+function setArc(id,t,total,r){
+  const C=2*Math.PI*r,el=document.getElementById(id);
+  if(el)el.setAttribute('stroke-dashoffset',total>0?C*(1-Math.max(0,t)/total):0);
+}
+
+// ══════ DATA ══════
+const ROUTINES=[
+{id:'trap',icon:'🧘',label:'Trapèzes',sub:'Relâchement & renforcement',pills:['10 min','6 exercices','Matin ou soir'],
+ color:'#c4875a',bg:'#1a110a',card:'#241708',border:'#3d2a1a',muted:'#8a6a55',done:'#7a9e7e',
+ ex:[
+  {n:'Respiration de libération',d:'Activation nerf vague',dur:60,s:0,desc:'Assis·e, pieds au sol. Inspire par le nez 4 temps, retiens 2 temps, expire par la bouche 6 temps. Épaules qui descendent à chaque expiration. 8 cycles.',tip:'La respiration lente active le nerf vague et réduit la tension de fond dans les trapèzes.'},
+  {n:'Roulement d\'épaules',d:'Mobilisation douce',dur:45,s:0,desc:'Grands cercles lents : vers les oreilles, vers l\'arrière, vers le bas. 8 cercles vers l\'arrière, puis 8 vers l\'avant. Bouche entrouverte.',tip:'Commencer par l\'arrière mobilise le trapèze dans le bon sens.'},
+  {n:'Inclinaison latérale',d:'Étirement trapèze supérieur',dur:45,s:2,desc:'Oreille vers l\'épaule. Main opposée dans le dos. Laisse le poids de la tête étirer doucement. 45 sec par côté.',tip:'Ne pas hausser l\'épaule du côté étiré — ramenez-la activement vers le bas.'},
+  {n:'Rotation cervicale lente',d:'Mobilité du cou',dur:40,s:2,desc:'Tête à droite, regarde par-dessus l\'épaule. 20 sec. Reviens au centre, puis gauche 20 sec. Très lent, sans à-coups.',tip:'Éviter les cercles complets de tête.'},
+  {n:'Rétraction des omoplates',d:'Renforcement trapèze moyen',dur:60,s:0,desc:'Coudes à 90°. Serre les omoplates pour tenir un crayon entre elles. Tiens 3 sec, relâche. 10–12 répétitions.',tip:'Un trapèze faible compense en se contractant. Renforcer le milieu soulage durablement le haut.'},
+  {n:'Relâchement final PNF',d:'Intégration & descente',dur:90,s:0,desc:'Hausse les deux épaules jusqu\'aux oreilles en inspirant fort. Tiens 3 sec puis laisse tout tomber en expirant. 3 fois, puis immobile 30 sec.',tip:'La contraction–relâchement brusque (PNF) convainc le système nerveux de lâcher la tension.'},
+]},
+{id:'hip',icon:'🏃‍♀️',label:'Hanches',sub:'Psoas · Adducteurs · Rotateurs',pills:['10 min','6 exercices','Après la course'],
+ color:'#a855f7',bg:'#0e0c18',card:'#160f28',border:'#2e2740',muted:'#7a6e99',done:'#d4a853',
+ ex:[
+  {n:'Respiration libération psoas',d:'Psoas profond',dur:60,s:0,desc:'Sur le dos, genoux fléchis. Main sur le bas ventre. Inspire profondément, ventre qui gonfle. À l\'expiration, relâche complètement mâchoire et aine. 8 respirations.',tip:'Le psoas réagit au stress autant qu\'à la sédentarité. La respiration abdominale est la seule façon de le relâcher involontairement.'},
+  {n:'Fente basse (Low Lunge)',d:'Psoas · Fléchisseur de hanche',dur:50,s:2,desc:'Genou arrière au sol. Pied avant à 90°. Avance le bassin vers l\'avant et le bas sans cambrer. 50 sec par côté.',tip:'L\'étirement vient du déplacement du bassin vers l\'avant, pas du recul de la jambe.'},
+  {n:'Pigeon modifié au sol',d:'Rotateurs externes',dur:50,s:2,desc:'À 4 pattes, ramène le genou droit vers la main droite. Jambe arrière allongée. Penche le buste vers l\'avant. 50 sec par côté.',tip:'Cible la capsule articulaire antérieure — zones clés dans les douleurs de hanche antérieure.'},
+  {n:'Papillon actif',d:'Adducteurs · Face interne',dur:45,s:0,desc:'Plantes de pieds collées. Monte les genoux comme des ailes (5 cm), résiste 3 sec, relâche. 8 reps puis maintien 20 sec.',tip:'La version active utilise le réflexe myotatique inversé : contracter pour mieux étirer ensuite.'},
+  {n:'Coquillage (Clamshell)',d:'Moyen fessier · Rotateurs',dur:50,s:2,desc:'Sur le côté, genoux fléchis à 45°, pieds superposés. Ouvre le genou vers le plafond. Tiens 2 sec, redescends lentement. 12 reps par côté.',tip:'Renforce le moyen fessier sans muscles voluminisants.'},
+  {n:'Figure 4 traction douce',d:'Piriforme · Rotateurs profonds',dur:60,s:2,desc:'Sur le dos. Croise la cheville droite sur le genou gauche. Attrape l\'arrière de la cuisse, ramène vers la poitrine. 60 sec par côté.',tip:'Le piriforme irrité mime souvent une douleur interne de hanche chez les coureurs.'},
+]},
+{id:'glute',icon:'🍑',label:'Fessiers',sub:'Galbe · Lift · Anti-culotte de cheval',pills:['10 min','6 exercices','Sans matériel'],
+ color:'#c96b6b',bg:'#0f0808',card:'#1a0c0c',border:'#2a1414',muted:'#6b6560',done:'#c96b6b',
+ muscles:{grand:'🍑 Grand fessier',moyen:'↔️ Moyen fessier',ischio:'🦵 Ischio-jamb.',adduc:'🔗 Adducteurs',abdo:'🛡️ Abdos',quad:'⚡ Quadriceps'},
+ ex:[
+  {n:'Hip Thrust au sol',d:'15 rép × 2 séries',dur:50,s:0,m:['grand','ischio','abdo'],desc:'Sur le dos, genoux fléchis à 90°. Pousse les hanches vers le plafond, contracte fort. Tiens 1 sec en haut, redescends lentement. 15 reps.',tip:'Active le grand fessier à 200% plus que le squat. Le 1 sec isométrique dessine le sillon.'},
+  {n:'Hip Abduction latérale',d:'20 rép × 2 côtés',dur:45,s:2,m:['moyen','adduc'],desc:'Sur le côté, corps aligné. Jambe tendue, pied en flexion. Lève à 45°, tiens 1 sec, redescends lentement. 20 reps par côté.',tip:'Cible exactement la zone culotte de cheval. La lenteur de la descente sculpte.'},
+  {n:'Donkey Kick (Kickback)',d:'15 rép × 2 côtés',dur:50,s:2,m:['grand','ischio'],desc:'À 4 pattes, genou fléchi à 90°. Pousse le talon vers le plafond. Hanche parallèle au sol. 15 reps par côté.',tip:'Isole le grand fessier sans les quadriceps — galbe sans volume de cuisse.'},
+  {n:'Cercles de hanche',d:'10 cercles × 2 sens × 2 côtés',dur:50,s:2,m:['moyen','grand','adduc'],desc:'À 4 pattes. Jambe en équerre. Dessine de grands cercles. 10 horaire, 10 anti-horaire. 50 sec par côté.',tip:'Les cercles travaillent le fessier sur toute l\'amplitude — galbe 3D.'},
+  {n:'Pont fessier unilatéral',d:'12 rép × 2 côtés',dur:50,s:2,m:['grand','ischio','abdo'],desc:'Pont classique avec une jambe tendue vers le plafond. Monte et descends avec une seule jambe. 12 reps par côté.',tip:'Recrute la portion inférieure du grand fessier — celle qui crée le pli lift naturel.'},
+  {n:'Fire Hydrant + extension',d:'12 rép × 2 côtés',dur:50,s:2,m:['moyen','grand','quad'],desc:'À 4 pattes. Ouvre le genou sur le côté puis extends la jambe. Ramène fléchi, puis ferme. 12 reps par côté.',tip:'Double stimulus : abduction ouvre la culotte de cheval, extension active le galbe.'},
+]},
+{id:'surf-pain',icon:'🏄‍♀️',label:'Surf Pop Up',sub:'Version épaule protégée',pills:['10 min','6 exercices','⚠️ Coiffe protégée'],
+ color:'#22c5a0',bg:'#041218',card:'#061e2a',border:'#0d3548',muted:'#3a7a6a',done:'#22c5a0',
+ warn:'⚠️ Épaule antérieure irritée : mains toujours SOUS les épaules, jamais devant. Stoppe si douleur vive.',
+ ex:[
+  {n:'Cobra modifié lent',d:'Push up surf · Coiffe protégée',dur:50,s:0,desc:'Ventre au sol. Mains SOUS les épaules, coudes près du corps. Pousse lentement sans décoller le bas du ventre. Tiens 2 sec en haut. Redescends lentement. 10 reps.',tip:'Mains sous les épaules = protège le tendon du biceps. Reproduit exactement la phase 1 du pop up.'},
+  {n:'Triceps dips au sol',d:'Force de poussée sans coiffe',dur:45,s:0,desc:'Assis·e, mains derrière toi, doigts vers l\'avant. Plie les coudes à 90° et reviens. 12 reps lentes. Épaules basses.',tip:'Le triceps est le moteur principal du push up surf. Ce mouvement le renforce sans solliciter la coiffe antérieure.'},
+  {n:'Serratus push (Dentelé antérieur)',d:'Stabilité d\'épaule · Rame puissante',dur:50,s:0,desc:'Planche sur les genoux, bras tendus. Sans plier les coudes : pousse les omoplates vers l\'extérieur. Puis laisse les omoplates se rapprocher. 12 reps très lentes.',tip:'Le dentelé antérieur est LE muscle de la rame et de la stabilité d\'épaule. Sa faiblesse est la cause n°1 des douleurs d\'épaule chez les surfeurs.'},
+  {n:'Pop up drill — Saut des pieds',d:'Synchronisation bras-hanches',dur:50,s:0,desc:'À 4 pattes. En un seul saut : amène les deux pieds vers les mains en position surf. Pieds à plat, larges. Reviens lentement. 8 reps. Augmente la vitesse progressivement.',tip:'Le pied au sol dans le pop up vient d\'une dissociation bras-hanches. Ce drill entraîne la synchronisation exacte.'},
+  {n:'Superman renforcé — Rame',d:'Érecteurs · Rhomboïdes · Dos',dur:45,s:0,desc:'Ventre au sol, bras devant, POUCES VERS LE PLAFOND. Lève simultanément bras et jambes. Tiens 3 sec. Relâche lentement. 10 reps.',tip:'Pouces vers le plafond active les rotateurs externes et protège la coiffe antérieure.'},
+  {n:'Planche latérale + rotation',d:'Gainage rotation · Transition debout',dur:40,s:2,desc:'Planche latérale sur le coude. Bras libre tendu vers le plafond. Ramène-le sous le corps en rotation, puis reviens. 8 rotations lentes par côté.',tip:'La transition couché→debout dans le pop up EST une rotation du tronc. Ce gainage l\'entraîne directement.'},
+]},
+{id:'surf-free',icon:'🏄',label:'Surf Pop Up +',sub:'Version épaule libre · Pleine puissance',pills:['12 min','6 exercices','Sans douleur ≥ 2 sem.'],
+ color:'#06b6d4',bg:'#030f18',card:'#051828',border:'#0a2d40',muted:'#2a6a7a',done:'#06b6d4',
+ warn:'✅ Version épaule libre. Utiliser uniquement si aucune douleur depuis au moins 2 semaines consécutives.',
+ ex:[
+  {n:'Push up complet explosif',d:'Pop up réel · Amplitude complète',dur:55,s:0,desc:'Mains légèrement plus larges que les épaules. Descente lente 3 sec, poussée EXPLOSIVE. Corps droit, abs contractés. Commencer par 5 reps parfaites, progresser vers 15.',tip:'C\'est le pop up reconstitué au sol — amplitude et explosivité complètes. La descente lente développe le contrôle excentrique.'},
+  {n:'Pike push up (poiché)',d:'Rame verticale · Deltoïdes + Dentelé',dur:50,s:0,desc:'Position pyramide (fesses en l\'air, corps en V inversé). Plie les coudes et amène la tête vers le sol. Pousse pour revenir. 10 reps. Pieds sur une chaise pour + de difficulté.',tip:'Cible les deltoïdes antérieurs et le dentelé antérieur — exactement les muscles de la rame longue.'},
+  {n:'Renegade row (tirage en planche)',d:'Rame en rotation · Dissociation tronc-bras',dur:55,s:2,desc:'Planche sur les poings. Tire un coude vers l\'arrière en maintenant le gainage — le bassin ne bouge PAS. 8 reps par côté.',tip:'Entraîne la dissociation bras-tronc indispensable pour ramer sans rouler sur la planche.'},
+  {n:'Burpee surf complet',d:'Pop up intégral · Cardio + Puissance',dur:50,s:0,desc:'Debout → ventre au sol → push up complet → saut des pieds en position surf → retour debout. 8 reps. Pause 5 sec entre chaque pour simuler le timing réel.',tip:'C\'est le pop up complet avec la composante cardio-explosive. Le timing de 5 sec simule l\'intervalle entre les vagues.'},
+  {n:'L-sit compression',d:'Flexion de hanche active · Pieds vers mains',dur:45,s:0,desc:'Assis·e, mains au sol de chaque côté. Pousse dans le sol pour soulever les fesses. D\'abord genoux fléchis, puis jambes tendues. Tiens 3–5 sec. 8 reps.',tip:'Entraîne exactement la compression abdominale active qui ramène les pieds vers les mains dans le pop up.'},
+  {n:'Planche latérale dynamique',d:'Gainage surf · Version avancée',dur:40,s:2,desc:'Planche latérale sur la MAIN (bras tendu). Bras libre vers le plafond. Grande rotation sous le corps, puis reviens. 8 rotations par côté. Hanches hautes.',tip:'Version avancée du gainage rotatoire — prépare la force de transition sur les vagues de taille.'},
+]},
+];
+
+// ══════ EXERCISE STATE ══════
+let _r=null, _idx=0, _side=0, _tl=0, _total=0, _phase='ready';
+
+function openRoutine(r){
+  _r=r; _idx=0; _side=0; _phase='ready'; _tl=r.ex[0].dur; _total=r.ex[0].dur;
+  document.getElementById('navTitle').textContent=r.label;
+  push(renderEx);
+}
+
+function renderEx(){
+  _ctx();
+  const r=_r, ex=r.ex[_idx], accent=r.color;
+  const pct=Math.round(_idx/r.ex.length*100);
+  document.getElementById('progBarWrap').style.display='';
+  document.getElementById('progFill').style.background=accent;
+  document.getElementById('progFill').style.width=pct+'%';
+
+  const s=document.getElementById('screen');
+
+  // Warning
+  if(r.warn){
+    const wb=document.createElement('div');
+    wb.className='warn-box';
+    wb.style.background=`${accent}12`;
+    wb.style.border=`1px solid ${accent}40`;
+    wb.style.color=accent;
+    wb.textContent=r.warn;
+    s.appendChild(wb);
+  }
+
+  // Muscle map (glute)
+  if(r.id==='glute'&&ex.m){
+    const mm=document.createElement('div');
+    mm.style.cssText=`background:${r.card};border:1px solid ${r.border};border-radius:12px;padding:12px 14px;margin-bottom:12px`;
+    mm.innerHTML=`<div style="font-size:9px;letter-spacing:3px;text-transform:uppercase;color:${r.muted};margin-bottom:8px">Zone activée</div>
+    <div class="muscle-grid">${Object.entries(r.muscles).map(([k,v])=>`
+      <div class="m-chip" style="border-color:${ex.m.includes(k)?accent:r.border};background:${ex.m.includes(k)?accent+'20':'transparent'};color:${ex.m.includes(k)?accent:r.muted}">${v}</div>`).join('')}</div>`;
+    s.appendChild(mm);
+  }
+
+  // Exercise card
+  const card=document.createElement('div');
+  card.className='ex-card';
+  card.style.background=r.card;
+  card.style.borderColor=r.border;
+
+  const sideHTML=ex.s>1?`<div style="margin-bottom:12px">
+    <div class="pips" id="pips">${[0,1].map(i=>`<div class="pip" id="pip${i}" style="background:${i===0&&_phase!=='ready'?accent:r.border}"></div>`).join('')}</div>
+    <div class="pip-hint" id="pipHint" style="color:${accent}cc">${_side===0?'Côté droit en premier':'Côté gauche'}</div>
+  </div>`:'';
+
+  card.innerHTML=`
+    <div class="ex-stripe" style="background:${accent}"></div>
+    <div class="ex-head" style="border-bottom-color:${r.border}">
+      <div class="ex-ey" style="color:${accent}">En cours</div>
+      <div class="ex-name">${ex.n}</div>
+      <div class="ex-detail" style="color:${r.muted}">${ex.d}</div>
+    </div>
+    <div class="ex-body">
+      <div class="ex-desc">${ex.desc}</div>
+      ${sideHTML}
+      <div class="timer-row">
+        <div class="timer-circle">
+          ${makeArc('arc',42,accent,r.border)}
+          <div class="timer-num" id="tnum">${fmtT(ex.dur)}</div>
+        </div>
+        <div class="timer-btns">
+          <button class="btn-main" id="mainBtn" style="background:${accent}" onclick="handleMain()">Démarrer</button>
+          <button class="btn-skip" style="border:1px solid ${r.border};color:${r.muted}" onclick="skipEx()">Passer →</button>
+        </div>
+      </div>
+    </div>
+    <div class="tip-panel" style="border-top-color:${r.border};background:${accent}08">
+      <div class="tip-ey" style="color:${accent}">${r.id.startsWith('surf')?'Lien avec le pop up':'Pourquoi ça marche'}</div>
+      <div class="tip-txt" style="color:${r.muted}">${ex.tip}</div>
+    </div>`;
+  s.appendChild(card);
+
+  // Step list
+  const sl=document.createElement('div');
+  sl.className='step-list';
+  r.ex.forEach((e,i)=>{
+    const row=document.createElement('div');
+    row.className='step-row';
+    row.style.background=i===_idx?`${accent}12`:'transparent';
+    row.style.borderLeftColor=i===_idx?accent:'transparent';
+    row.style.opacity=i<_idx?'0.4':'1';
+    row.innerHTML=`
+      <div class="step-num" style="background:${i<_idx?r.done:i===_idx?accent:r.border}">${i<_idx?'✓':i+1}</div>
+      <div class="step-info">
+        <div class="step-name">${e.n}</div>
+        <div class="step-sub" style="color:${r.muted}">${e.d}</div>
+      </div>
+      <div class="step-dur" style="color:${r.muted}">${e.dur}s${e.s>1?' ×2':''}</div>`;
+    row.onclick=()=>{ stopTimer(); _idx=i; _side=0; _phase='ready'; _tl=r.ex[i].dur; _total=r.ex[i].dur; document.getElementById('screen').innerHTML=''; renderEx(); };
+    sl.appendChild(row);
+  });
+  s.appendChild(sl);
+
+  // Start timer state
+  _tl=ex.dur; _total=ex.dur;
+  setArc('arc',ex.dur,ex.dur,42);
+}
+
+function handleMain(){
+  _ctx();
+  const r=_r, ex=r.ex[_idx], accent=r.color;
+  const btn=document.getElementById('mainBtn');
+  if(_phase==='ready'||_phase==='pause'){
+    _phase='running'; btn.textContent='Pause';
+    runTimer();
+  } else if(_phase==='running'){
+    stopTimer(); _phase='pause'; btn.textContent='Reprendre';
+  } else if(_phase==='sideBreak'){
+    _phase='running'; _tl=ex.dur; _total=ex.dur;
+    setArc('arc',ex.dur,ex.dur,42);
+    document.getElementById('tnum').textContent=fmtT(ex.dur);
+    btn.textContent='Pause'; runTimer();
+  } else if(_phase==='done'){
+    nextEx();
+  } else if(_phase==='allDone'){
+    sndEnd(); _idx=0; _side=0; _phase='ready';
+    document.getElementById('screen').innerHTML=''; renderEx();
+  }
+}
+
+function runTimer(){
+  const r=_r, ex=r.ex[_idx], accent=r.color;
+  stopTimer();
+  _tmr=setInterval(()=>{
+    _tl--;
+    const tn=document.getElementById('tnum');
+    if(tn) tn.textContent=fmtT(_tl);
+    setArc('arc',_tl,_total,42);
+    if(_tl>0&&_tl<=5) sndTick();
+    if(_tl<=0){
+      stopTimer();
+      if(ex.s>1&&_side===0){
+        sndSide(); _side=1; _phase='sideBreak';
+        const p0=document.getElementById('pip0'); if(p0)p0.style.background=accent+'50';
+        const p1=document.getElementById('pip1'); if(p1)p1.style.background=accent;
+        const ph=document.getElementById('pipHint'); if(ph)ph.textContent='🔄 Change de côté !';
+        const btn=document.getElementById('mainBtn'); if(btn)btn.textContent='Côté gauche →';
+      } else {
+        sndDone(); _phase='done';
+        const tn2=document.getElementById('tnum'); if(tn2)tn2.textContent='✓';
+        const btn=document.getElementById('mainBtn');
+        if(btn) btn.textContent=_idx<r.ex.length-1?'Suivant →':'Terminer ✓';
+      }
+    }
+  },1000);
+}
+
+function skipEx(){ stopTimer(); nextEx(); }
+
+function nextEx(){
+  const r=_r;
+  if(_idx<r.ex.length-1){
+    _idx++; _side=0; _phase='ready'; _tl=r.ex[_idx].dur; _total=r.ex[_idx].dur;
+    document.getElementById('screen').innerHTML=''; renderEx();
+  } else {
+    stopTimer(); sndEnd(); _phase='allDone';
+    showAllDone();
+  }
+}
+
+function showAllDone(){
+  const r=_r, accent=r.color;
+  const s=document.getElementById('screen'); s.innerHTML='';
+  document.getElementById('progFill').style.width='100%';
+  const card=document.createElement('div');
+  card.className='done-card';
+  card.style.cssText=`background:${r.card};border-color:${r.border};margin-top:24px`;
+  const isSurf=r.id.startsWith('surf');
+  card.innerHTML=`
+    <div class="done-icon">${isSurf?'🏄‍♀️':'✨'}</div>
+    <div class="done-title">Séance terminée !</div>
+    <div class="done-text" style="color:${r.muted}">${isSurf?'Pratique 4× par semaine — le pop up s\'améliore en 3 à 4 semaines de régularité.':'Répète régulièrement. La régularité prime sur l\'intensité.'}</div>
+    <button class="btn-restart" style="background:${accent}" onclick="restartRoutine()">Recommencer</button>`;
+  s.appendChild(card);
+}
+
+function restartRoutine(){
+  _idx=0; _side=0; _phase='ready'; _tl=_r.ex[0].dur; _total=_r.ex[0].dur;
+  document.getElementById('screen').innerHTML=''; renderEx();
+}
+
+// ══════ HUB ══════
+function renderHub(){
+  document.getElementById('navBack').style.display='none';
+  document.getElementById('soundBtn').style.display='none';
+  document.getElementById('navTitle').textContent='Mobilité & Renforcement';
+  document.getElementById('progBarWrap').style.display='none';
+  const s=document.getElementById('screen');
+
+  s.innerHTML=`
+    <div class="hub-header">
+      <div class="hub-eyebrow">Programme</div>
+      <div class="hub-title">Mobilité & <em>Renforcement</em></div>
+      <div class="hub-sub">Choisis ta séance du jour</div>
+    </div>
+    <div class="section-label">Routines corps</div>
+    <div class="cards" id="mainCards"></div>
+    <div class="section-label">Surf — Pop Up</div>
+    <div class="surf-toggle" id="surfToggle">
+      <button class="toggle-btn" id="tbPain" onclick="setSurfMode('pain')">
+        <div class="toggle-label" id="tlPain">⚠️ Épaule irritée</div>
+        <div class="toggle-sub" id="tsPain">Coiffe protégée</div>
+      </button>
+      <button class="toggle-btn" id="tbFree" onclick="setSurfMode('free')">
+        <div class="toggle-label" id="tlFree">✅ Épaule libre</div>
+        <div class="toggle-sub" id="tsFree">Pleine puissance</div>
+      </button>
+    </div>
+    <div id="surfCard"></div>
+    <div class="info-box" style="background:rgba(34,197,160,0.07);border:1px solid rgba(34,197,160,0.2)">
+      <div class="info-ey" style="color:#22c5a0">💡 Planning recommandé</div>
+      <div class="info-row"><span class="info-date" style="color:#22c5a0">Lun · Mer · Ven · Sam</span><span class="info-txt" style="color:#3a7a6a">Fessiers (10 min)</span></div>
+      <div class="info-row"><span class="info-date" style="color:#22c5a0">Mar · Jeu</span><span class="info-txt" style="color:#3a7a6a">Trapèzes + Hanches (20 min)</span></div>
+      <div class="info-row"><span class="info-date" style="color:#22c5a0">Avant ou sans surf</span><span class="info-txt" style="color:#3a7a6a">Pop Up drill (10 min)</span></div>
+    </div>
+    <div class="info-box" style="background:rgba(6,182,212,0.06);border:1px solid rgba(6,182,212,0.18)">
+      <div class="info-ey" style="color:#06b6d4">📈 Progression surf</div>
+      <div class="info-row"><span class="info-date" style="color:#06b6d4;min-width:80px">Sem. 1–4</span><span class="info-txt" style="color:#2a6a7a">Version épaule protégée · 4×/sem</span></div>
+      <div class="info-row"><span class="info-date" style="color:#06b6d4;min-width:80px">Sem. 5–8</span><span class="info-txt" style="color:#2a6a7a">Si 0 douleur depuis 2 sem. → passer en libre</span></div>
+      <div class="info-row"><span class="info-date" style="color:#06b6d4;min-width:80px">Résultat</span><span class="info-txt" style="color:#2a6a7a">Pop up sans appui intermédiaire</span></div>
+    </div>`;
+
+  // Main routine cards
+  const mc=document.getElementById('mainCards');
+  ROUTINES.filter(r=>!r.id.startsWith('surf')).forEach(r=>{
+    const btn=document.createElement('button');
+    btn.className='r-card'; btn.style.borderColor=r.border; btn.style.background=r.card;
+    btn.innerHTML=`
+      <div class="r-icon" style="background:${r.color}22">${r.icon}</div>
+      <div class="r-info">
+        <div class="r-name">${r.label}</div>
+        <div class="r-sub">${r.sub}</div>
+        <div class="r-pills">${r.pills.map(p=>`<span class="r-pill" style="color:${r.color};border-color:${r.border}">${p}</span>`).join('')}</div>
+      </div>
+      <div class="r-arrow" style="color:${r.color}">›</div>`;
+    btn.addEventListener('mouseenter',()=>{btn.style.borderColor=r.color;btn.style.transform='translateY(-2px)';});
+    btn.addEventListener('mouseleave',()=>{btn.style.borderColor=r.border;btn.style.transform='translateY(0)';});
+    btn.onclick=()=>openRoutine(r);
+    mc.appendChild(btn);
+  });
+
+  applySurfMode();
+}
+
+function setSurfMode(m){
+  _surfMode=m; applySurfMode();
+}
+
+function applySurfMode(){
+  const pain=_surfMode==='pain';
+  const c1='#22c5a0', c2='#06b6d4';
+  const tb1=document.getElementById('tbPain'), tb2=document.getElementById('tbFree');
+  const tl1=document.getElementById('tlPain'), tl2=document.getElementById('tlFree');
+  const ts1=document.getElementById('tsPain'), ts2=document.getElementById('tsFree');
+  if(!tb1)return;
+  tb1.style.background=pain?`${c1}12`:'transparent';
+  tb1.style.borderColor=pain?`${c1}40`:'transparent';
+  tb2.style.background=!pain?`${c2}12`:'transparent';
+  tb2.style.borderColor=!pain?`${c2}40`:'transparent';
+  tl1.style.color=pain?c1:'#4a4055'; ts1.style.color=pain?c1+'80':'#2a2535';
+  tl2.style.color=!pain?c2:'#4a4055'; ts2.style.color=!pain?c2+'80':'#2a2535';
+
+  const r=ROUTINES.find(x=>x.id==='surf-'+(pain?'pain':'free'));
+  const sc=document.getElementById('surfCard'); if(!sc||!r)return;
+  sc.innerHTML='';
+  const btn=document.createElement('button');
+  btn.className='r-card'; btn.style.cssText=`border-color:${r.border};background:${r.card};margin-bottom:16px`;
+  btn.innerHTML=`
+    <div class="r-icon" style="background:${r.color}22">${r.icon}</div>
+    <div class="r-info">
+      <div class="r-name">${r.label}</div>
+      <div class="r-sub">${r.sub}</div>
+      <div class="r-pills">${r.pills.map(p=>`<span class="r-pill" style="color:${r.color};border-color:${r.border}">${p}</span>`).join('')}</div>
+    </div>
+    <div class="r-arrow" style="color:${r.color}">›</div>`;
+  btn.addEventListener('mouseenter',()=>{btn.style.borderColor=r.color;btn.style.transform='translateY(-2px)';});
+  btn.addEventListener('mouseleave',()=>{btn.style.borderColor=r.border;btn.style.transform='translateY(0)';});
+  btn.onclick=()=>openRoutine(r);
+  sc.appendChild(btn);
+}
+
+// ══════ INIT ══════
+renderHub();
+</script>
+</body>
+</html>
